@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Michał Demczyszak — portfolio
+   Michal Demczyszak — portfolio
    Dark "terminal / platform engineer" theme
    ========================================================================== */
 
@@ -307,7 +307,7 @@ strong { color: var(--text); font-weight: 600; }
 
 .hero-name {
     margin: 0;
-    font-size: clamp(64px, 10vw, 128px);
+    font-size: clamp(44px, 8vw, 112px);
     line-height: .9;
     letter-spacing: -.045em;
     font-weight: 700;

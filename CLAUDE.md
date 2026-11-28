@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a static personal portfolio website for Michał Demczyszak (michaldemczyszak.com). The site is a single-page HTML landing page with social media links and a background image. No build process, dependencies, or tests are required.
+This is a static personal portfolio website for Michal Demczyszak (michaldemczyszak.com). The site is a single-page HTML landing page with social media links and a background image. No build process, dependencies, or tests are required.
 
 ## Architecture
 

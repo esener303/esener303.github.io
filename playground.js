@@ -560,7 +560,7 @@
     ];
     const PROFILE = [
         '{',
-        '  "name": "Michał",',
+        '  "name": "Michal",',
         '  "role": "Security Engineer — Detection & Response",',
         '  "base": "Zürich, CH",',
         '  "experience": "10+ years · FINMA-regulated financial services",',
@@ -574,7 +574,7 @@
 
     const commands = {
         help: () => slow(HELP, 25),
-        whoami: () => print('Michał Demczyszak — Security Engineer, Detection & Response (Zürich)', 'ok'),
+        whoami: () => print('Michal Demczyszak — Security Engineer, Detection & Response (Zürich)', 'ok'),
         'cat profile.json': () => slow(PROFILE.map((l) => [l, 'ok']), 40),
         neofetch: () => slow([
             ['visitor@michaldemczyszak.com', 'ok'],
