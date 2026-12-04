@@ -5,11 +5,11 @@
 
     /* ---------- Typed role rotation ---------- */
     const roles = [
-        'Security Engineer — Detection & Response',
-        'SIEM & XDR: Splunk · SentinelOne',
-        'Security Logging Pipelines',
-        'Kubernetes & Cloud Security',
-        'DevSecOps & Azure Engineer',
+        'DevOps & Platform Engineer',
+        'Kubernetes & Azure Platforms',
+        'CI/CD, GitOps & IaC',
+        'DevSecOps by Default',
+        'Observability & Logging Pipelines',
         'GitOps & IaC Advocate',
         'Kubernetes Enthusiast',
         'iOS App Builder'

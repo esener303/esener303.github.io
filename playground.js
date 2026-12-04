@@ -431,8 +431,8 @@
     const vmTrack = $('#vm-track');
     if (vmTrack) {
         const words = [
-            ['Splunk', '#FF9AD5'], ['SentinelOne', '#C4A1FF'], ['Fluent Bit', '#7FE0D0'], ['Azure Arc', '#5CC8FF'],
             ['Azure', '#5CC8FF'], ['Terraform', '#C4A1FF'], ['Kubernetes', '#5CC8FF'], ['Bicep', '#FFB86B'],
+            ['Flux CD', '#7CF29A'], ['Fluent Bit', '#7FE0D0'], ['Azure Arc', '#5CC8FF'], ['Splunk', '#FF9AD5'],
             ['GitHub Actions', '#7CF29A'], ['ArgoCD', '#FF7A7A'], ['Docker', '#5CC8FF'], ['Helm', '#7FE0D0'],
             ['Grafana', '#FFB86B'], ['PowerShell', '#5CC8FF'], ['Python', '#FFB86B'], ['Ansible', '#FF7A7A'],
             ['Azure DevOps', '#7CF29A'], ['Prometheus', '#FF7A7A'], ['Datadog', '#C4A1FF'], ['SonarQube', '#5CC8FF'],
@@ -561,31 +561,30 @@
     const PROFILE = [
         '{',
         '  "name": "Michal",',
-        '  "role": "Security Engineer — Detection & Response",',
+        '  "role": "DevOps & Platform Engineer",',
         '  "base": "Zürich, CH",',
         '  "experience": "10+ years · FINMA-regulated financial services",',
-        '  "detection": ["Splunk SIEM", "SentinelOne XDR", "Fluent Bit", "Azure Arc", "Log Analytics"],',
-        '  "focus": ["Security Logging", "Incident Response", "Kubernetes Security", "IAM & Secrets", "IaC"],',
+        '  "focus": ["Kubernetes & AKS", "Infrastructure as Code", "CI/CD & GitOps", "Observability", "Platform Engineering"],',
+        '  "approach": "DevSecOps — security built into the platform, not bolted on",',
         '  "certs": ["AZ-400", "AZ-104", "Cyber & Information Security", "ITIL v3"],',
-        '  "approach": "Bridging technical delivery with business outcomes",',
         '  "coffee": true',
         '}'
     ];
 
     const commands = {
         help: () => slow(HELP, 25),
-        whoami: () => print('Michal Demczyszak — Security Engineer, Detection & Response (Zürich)', 'ok'),
+        whoami: () => print('Michal Demczyszak — DevOps & Platform Engineer (Zürich)', 'ok'),
         'cat profile.json': () => slow(PROFILE.map((l) => [l, 'ok']), 40),
         neofetch: () => slow([
             ['visitor@michaldemczyszak.com', 'ok'],
             ['----------------------------', 'out'],
-            ['role     Security Engineer · Detection & Response', 'out'],
+            ['role     DevOps & Platform Engineer', 'out'],
             ['base     Zürich, Switzerland', 'out'],
-            ['siem     Splunk · SentinelOne XDR', 'out'],
-            ['logs     Fluentd, Fluent Bit, Azure Arc, Log Analytics', 'out'],
             ['cloud    Azure (mostly), AKS, Entra ID', 'out'],
             ['iac      Terraform, Bicep, Ansible', 'out'],
-            ['ci/cd    GitHub Actions, Azure DevOps, ArgoCD', 'out'],
+            ['ci/cd    GitHub Actions, Flux CD, ArgoCD, Azure DevOps', 'out'],
+            ['logs     Fluent Bit, Azure Arc, Log Analytics, Splunk', 'out'],
+            ['secops   SAST, Keycloak, Entra ID, Key Vault', 'out'],
             ['apps     Alps Summits, Abfahrtli (iOS)', 'out'],
             ['agency   Helvetia Pixel', 'out'],
             ['shell    zsh (simulated, lovingly)', 'out'],
