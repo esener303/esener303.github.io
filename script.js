@@ -326,4 +326,31 @@
             audioToggle.classList.toggle('muted', isMuted);
         });
     }
+
+    /* ---------- Scroll progress bar ---------- */
+    const progress = document.querySelector('.scroll-progress');
+    if (progress) {
+        let ticking = false;
+        const updateProgress = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            progress.style.setProperty('--p', max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : 0);
+            ticking = false;
+        };
+        window.addEventListener('scroll', () => {
+            if (!ticking) { ticking = true; requestAnimationFrame(updateProgress); }
+        }, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        updateProgress();
+    }
+
+    /* ---------- Cursor spotlight on cards ---------- */
+    if (!prefersReduced && window.matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll('.card, .impact').forEach((el) => {
+            el.addEventListener('pointermove', (e) => {
+                const r = el.getBoundingClientRect();
+                el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+                el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            });
+        });
+    }
 })();

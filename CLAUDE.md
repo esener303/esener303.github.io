@@ -22,10 +22,7 @@ This is a static personal portfolio website for Michal Demczyszak (michaldemczys
 
 ## Deployment
 
-The site is deployed to two platforms automatically on push to main:
-
-1. **GitHub Pages** (`.github/workflows/static.yml`): Deploys entire repository root to GitHub Pages
-2. **Azure Static Web Apps** (`.github/workflows/azure-static-web-apps-brave-pebble-0a3cfe803.yml`): Deploys to Azure with app_location set to "/"
+The site is deployed automatically on push to main via **GitHub Pages** (`.github/workflows/static.yml`), which deploys the entire repository root.
 
 Custom domain: `michaldemczyszak.com` (configured in CNAME)
 

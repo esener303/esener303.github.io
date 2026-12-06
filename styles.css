@@ -1094,6 +1094,113 @@ body.panic main { animation: quake .18s infinite; }
     .audio-toggle { right: 16px; bottom: 16px; }
 }
 
+/* ---------- Colour & motion layer ---------- */
+
+/* Drifting aurora behind everything */
+.aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.aurora span {
+    position: absolute;
+    width: 60vmax;
+    height: 60vmax;
+    border-radius: 50%;
+    opacity: .16;
+    background: radial-gradient(circle, var(--c) 0%, transparent 62%);
+    will-change: transform;
+    animation: drift var(--t, 26s) ease-in-out infinite alternate;
+}
+.aurora span:nth-child(1) { --c: var(--accent); top: -25vmax; left: -15vmax; }
+.aurora span:nth-child(2) { --c: var(--blue);   top: 10vh;    right: -25vmax; --t: 32s; animation-delay: -8s; }
+.aurora span:nth-child(3) { --c: var(--purple); bottom: -30vmax; left: 20vw;  --t: 38s; animation-delay: -16s; }
+.aurora span:nth-child(4) { --c: #FF9AD5;       top: 45vh;    left: -30vmax; --t: 44s; animation-delay: -4s; opacity: .1; }
+@keyframes drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(12vw, 8vh) scale(1.15); }
+    100% { transform: translate(-6vw, 14vh) scale(.95); }
+}
+
+/* Gradient scroll progress bar */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 30;
+    pointer-events: none;
+    transform: scaleX(var(--p, 0));
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, var(--accent), var(--blue), var(--purple), #FF9AD5, var(--orange));
+    box-shadow: 0 0 12px color-mix(in srgb, var(--blue) 60%, transparent);
+}
+
+/* Colour sweep across section titles */
+.sec-title {
+    padding-bottom: .1em;
+    margin-bottom: -.1em;
+    background: linear-gradient(100deg,
+        var(--text) 0%, var(--text) 40%,
+        var(--accent) 45%, var(--blue) 50%, var(--purple) 55%,
+        var(--text) 60%, var(--text) 100%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+            background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: sheen 8s ease-in-out infinite;
+}
+@keyframes sheen {
+    0%        { background-position: 100% 0; }
+    45%, 100% { background-position: 0 0; }
+}
+
+/* Kicker labels pick up a gradient too */
+.sec-kicker {
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    -webkit-background-clip: text;
+            background-clip: text;
+    -webkit-text-fill-color: transparent;
+    align-self: flex-start;
+}
+
+/* Animated gradient on the primary button */
+.btn-primary {
+    background: linear-gradient(110deg, var(--accent), var(--blue), var(--purple), var(--accent));
+    background-size: 300% 100%;
+    animation: flow 6s linear infinite;
+}
+.btn-primary:hover { box-shadow: 0 14px 40px -10px var(--blue); }
+@keyframes flow { to { background-position: 300% 0; } }
+
+/* Cursor-following spotlight on cards */
+.card, .impact { position: relative; isolation: isolate; }
+.card::after,
+.impact::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in srgb, var(--c, var(--accent)) 16%, transparent), transparent 70%);
+}
+.card:hover::after,
+.impact:hover::after { opacity: 1; }
+
+/* Chips glow in their own colour */
+.chip:hover { box-shadow: 0 8px 24px -10px var(--c); }
+
+/* Impact numbers get a soft glow */
+.impact-num { text-shadow: 0 0 24px color-mix(in srgb, var(--c) 45%, transparent); }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: .001ms !important;
@@ -1102,5 +1209,7 @@ body.panic main { animation: quake .18s infinite; }
         scroll-behavior: auto !important;
     }
     .vm-track { animation: none; }
+    .aurora span, .sec-title, .btn-primary { animation: none !important; }
+    .scroll-progress { display: none; }
     .js [data-reveal] { opacity: 1; transform: none; }
 }
