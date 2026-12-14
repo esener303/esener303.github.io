@@ -138,6 +138,7 @@
                         <span class="term-light" style="background:#FFB86B"></span>
                         <span class="term-light" style="background:#7CF29A"></span>
                         <span class="mono term-name">visitor@michal — zsh — 80×24</span>
+                        <span class="term-hint mono" aria-hidden="true"><kbd>/</kbd> focus · <kbd>tab</kbd> complete</span>
                     </div>
                     <div class="term-body shell-body mono" id="shell-body">
                         <div id="shell-out" aria-live="polite">
@@ -145,7 +146,7 @@
                         </div>
                         <form class="shell-form" id="shell-form" autocomplete="off">
                             <label for="shell-in"><span class="accent">visitor@prod</span>:<span class="blue">~</span>$</label>
-                            <input id="shell-in" class="term-input" type="text" autocapitalize="off" spellcheck="false" placeholder="type 'help'" />
+                            <input id="shell-in" class="term-input" type="text" autocapitalize="off" spellcheck="false" placeholder="type 'help' — tab completes" />
                         </form>
                     </div>
                     <div class="shell-chips">
@@ -535,7 +536,7 @@
                         <a class="social" href="mailto:esener303@gmail.com">
                             <span>Email</span><span class="mono social-sub">esener303@gmail.com</span><span class="arrow" aria-hidden="true">&#8599;</span>
                         </a>
-                        <button type="button" class="btn btn-ghost copy-btn mono" data-copy="esener303@gmail.com">copy</button>
+                        <button type="button" class="btn btn-ghost copy-btn mono" aria-live="polite" data-copy="esener303@gmail.com">copy</button>
                     </div>
                     <a class="social" href="https://www.linkedin.com/in/michaldemczyszak" target="_blank" rel="noopener noreferrer">
                         <span>LinkedIn</span><span class="mono social-sub">/in/michaldemczyszak</span><span class="arrow" aria-hidden="true">&#8599;</span>
@@ -606,7 +607,7 @@
     </main>
 
     <div id="yt-audio-player" aria-hidden="true"></div>
-    <button id="audio-toggle" class="audio-toggle" type="button" aria-label="Toggle background music" aria-pressed="false">
+    <button id="audio-toggle" class="audio-toggle muted" type="button" aria-label="Play background music" aria-pressed="false" title="Background music">
         <svg class="audio-icon icon-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         <svg class="audio-icon icon-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
     </button>

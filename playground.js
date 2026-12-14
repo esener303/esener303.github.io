@@ -556,6 +556,7 @@
         ['  contact           how to reach me', 'out'],
         ['  cd <section>      jump to about, projects, experience, stack, certs, contact', 'out'],
         ['  clear             clean slate', 'out'],
+        ['keys: tab completes · ↑/↓ history · ctrl+l clears · / focuses the shell', 'dim'],
         ['tip: drag a worker bot and throw it. they love that.', 'warn']
     ];
     const PROFILE = [
@@ -649,9 +650,39 @@
     commands['./self-destruct.sh'] = commands['self-destruct'];
     commands['terraform destroy'] = commands['self-destruct'];
 
+    const SECTIONS = ['about', 'projects', 'experience', 'stack', 'certs', 'contact'];
+    const completions = () => Object.keys(commands).concat(SECTIONS.map((x) => 'cd ' + x), ['sudo hire michal']);
+
+    // Small edit distance for "did you mean …?"
+    function dist(a, b) {
+        const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+            let prev = row[0];
+            row[0] = i;
+            for (let j = 1; j <= b.length; j++) {
+                const tmp = row[j];
+                row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+                prev = tmp;
+            }
+        }
+        return row[b.length];
+    }
+    function suggest(cmd) {
+        let best = null, bestD = Infinity;
+        for (const c of completions()) {
+            const d = dist(cmd, c);
+            if (d < bestD) { bestD = d; best = c; }
+        }
+        return bestD <= Math.max(1, Math.floor(cmd.length / 3)) ? best : null;
+    }
+
+    const queue = [];
+    function drain() { if (!busy && queue.length) run(queue.shift()); }
+
     async function run(raw) {
         const cmd = raw.trim().replace(/\s+/g, ' ');
-        if (!cmd || busy) return;
+        if (!cmd) return;
+        if (busy) { if (queue.length < 3) queue.push(cmd); return; }
         busy = true;
         history.push(cmd);
         hIdx = history.length;
@@ -668,19 +699,34 @@
                 print('nice try. root filesystem is read-only — immutable infra, remember?', 'err');
             } else if (lower.startsWith('cd ')) {
                 const target = lower.slice(3).replace(/[./~]/g, '');
-                if (['about', 'projects', 'experience', 'stack', 'certs', 'contact'].includes(target)) { print('→ ' + target, 'ok'); scrollTo(target); }
+                if (SECTIONS.includes(target)) { print('→ ' + target, 'ok'); scrollTo(target); }
                 else print('cd: no such file or directory: ' + target, 'err');
             } else if (lower.startsWith('echo ')) {
                 print(cmd.slice(5), 'out');
             } else if (lower.startsWith('kubectl')) {
                 print("try 'kubectl get pods'", 'warn');
             } else {
-                print('zsh: command not found: ' + cmd + ". try 'help'", 'err');
+                const hint = suggest(lower);
+                print('zsh: command not found: ' + cmd, 'err');
+                print(hint ? "did you mean '" + hint + "'?" : "try 'help'", 'warn');
             }
         } finally {
             busy = false;
             body.scrollTop = body.scrollHeight;
+            drain();
         }
+    }
+
+    function complete() {
+        const v = input.value.replace(/^\s+/, '').toLowerCase();
+        const matches = completions().filter((c) => c.startsWith(v));
+        if (!matches.length) return;
+        if (matches.length === 1) { input.value = matches[0]; return; }
+        let common = matches[0];
+        for (const m of matches) while (!m.startsWith(common)) common = common.slice(0, -1);
+        if (common.length > v.length) { input.value = common; return; }
+        print('visitor@prod:~$ ' + v, 'cmd');
+        print(matches.join('   '), 'out');
     }
 
     form.addEventListener('submit', (e) => {
@@ -690,7 +736,13 @@
         run(v);
     });
     input.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowUp' && history.length) {
+        if (e.key === 'Tab' && !e.shiftKey && input.value.trim()) {
+            e.preventDefault();
+            complete();
+        } else if (e.key.toLowerCase() === 'l' && e.ctrlKey) {
+            e.preventDefault();
+            out.textContent = '';
+        } else if (e.key === 'ArrowUp' && history.length) {
             e.preventDefault();
             hIdx = Math.max(0, hIdx - 1);
             input.value = history[hIdx];
@@ -704,6 +756,29 @@
         if (!window.getSelection().toString()) input.focus({ preventScroll: true });
     });
     document.querySelectorAll('[data-cmd]').forEach((btn) => btn.addEventListener('click', () => run(btn.dataset.cmd)));
+
+    // Press "/" anywhere to jump into the shell
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+        e.preventDefault();
+        input.focus({ preventScroll: true });
+        body.closest('.term').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    });
+
+    // ↑ ↑ ↓ ↓ ← → ← → b a
+    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let kIdx = 0;
+    document.addEventListener('keydown', (e) => {
+        const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        kIdx = k === KONAMI[kIdx] ? kIdx + 1 : (k === KONAMI[0] ? 1 : 0);
+        if (kIdx < KONAMI.length) return;
+        kIdx = 0;
+        for (let i = 0; i < 3; i++) setTimeout(() => window.Crew.hire(), i * 250);
+        setTimeout(() => window.Crew.cheer(), 1800);
+        party();
+        print('★ cheat code accepted: +3 workers, infinite coffee (not really)', 'ok');
+    });
 
     // Boot sequence
     (async function boot() {
@@ -720,5 +795,6 @@
             ["type 'help', tap a command below — or grab a worker bot and throw it.", 'warn']
         ], 260);
         busy = false;
+        drain();
     })();
 })();

@@ -72,6 +72,9 @@
             toggle.setAttribute('aria-expanded', String(open));
         });
         navLinks.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+        document.addEventListener('click', (e) => {
+            if (navLinks.classList.contains('open') && !e.target.closest('.nav')) close();
+        });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
     }
 
@@ -108,8 +111,9 @@
                 if (!entry.isIntersecting) return;
                 const link = linkFor(entry.target.id);
                 if (!link) return;
-                spyLinks.forEach((a) => a.classList.remove('active'));
+                spyLinks.forEach((a) => { a.classList.remove('active'); a.removeAttribute('aria-current'); });
                 link.classList.add('active');
+                link.setAttribute('aria-current', 'location');
             });
         }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
         document.querySelectorAll('main section[id]').forEach((s) => spyIo.observe(s));
@@ -152,6 +156,14 @@
     const tabs = document.querySelectorAll('.tabs .tab');
     const chips = document.querySelectorAll('.chips .chip');
     tabs.forEach((tab) => {
+        const f = tab.dataset.filter;
+        const n = f === 'all' ? chips.length : Array.from(chips).filter((c) => c.dataset.group === f).length;
+        const badge = document.createElement('span');
+        badge.className = 'tab-n';
+        badge.textContent = n;
+        tab.append(" ", badge);
+    });
+    tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
             const filter = tab.dataset.filter;
             tabs.forEach((t) => {
@@ -179,11 +191,13 @@
         btn.addEventListener('click', async () => {
             try {
                 await navigator.clipboard.writeText(btn.dataset.copy);
-                btn.textContent = 'copied';
+                btn.textContent = 'copied ✓';
+                btn.classList.add('ok');
             } catch (_) {
                 btn.textContent = 'failed';
             }
-            setTimeout(() => { btn.textContent = 'copy'; }, 1600);
+            clearTimeout(btn._t);
+            btn._t = setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('ok'); }, 1600);
         });
     });
 
@@ -210,9 +224,9 @@
             const steps = [
                 ['  Enter a value: yes', 'cmd'],
                 [' ', 'out'],
-                ['team.cloud_engineer["michal"]: Creating...', 'out'],
-                ['team.cloud_engineer["michal"]: Still creating... [2s elapsed]', 'warn'],
-                ['team.cloud_engineer["michal"]: Creation complete after 3s [id=hello]', 'ok'],
+                ['team.platform_engineer["michal"]: Creating...', 'out'],
+                ['team.platform_engineer["michal"]: Still creating... [2s elapsed]', 'warn'],
+                ['team.platform_engineer["michal"]: Creation complete after 3s [id=hello]', 'ok'],
                 [' ', 'out'],
                 ['Apply complete! Resources: 1 added, 0 changed, 0 destroyed.', 'ok'],
                 [' ', 'out'],
@@ -222,7 +236,11 @@
             steps.forEach(([text, kind], i) => {
                 timers.push(setTimeout(() => line(text, kind), prefersReduced ? 0 : i * 260));
             });
-            timers.push(setTimeout(() => { done.hidden = false; }, prefersReduced ? 0 : steps.length * 260));
+            timers.push(setTimeout(() => {
+                done.hidden = false;
+                const cta = done.querySelector('a');
+                if (cta) cta.focus({ preventScroll: true });
+            }, prefersReduced ? 0 : steps.length * 260));
         };
 
         tfForm.addEventListener('submit', (e) => {
@@ -245,6 +263,7 @@
             err.hidden = true;
             input.value = '';
             ask.hidden = false;
+            input.focus({ preventScroll: true });
         });
     }
 
@@ -252,19 +271,27 @@
     const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-    /* ---------- Background music (YouTube, lazy-loaded on first interaction) ----------
-       The YouTube IFrame API is heavy third-party JS. We do NOT load it on page load;
-       it is injected only after the visitor's first interaction, keeping initial load
-       (and Lighthouse/PageSpeed) free of any YouTube payload. */
+    /* ---------- Background music (YouTube, opt-in) ----------
+       Music never starts on its own. The YouTube IFrame API is only fetched once the
+       visitor shows intent (hovers/focuses the toggle) or clicks it, keeping the
+       initial load free of any YouTube payload. */
     const audioToggle = document.getElementById('audio-toggle');
     const playerHost = document.getElementById('yt-audio-player');
     if (audioToggle && playerHost) {
         const VIDEO_ID = 'JlDBqvc7Mw0';
         let ytPlayer = null;
-        let apiReady = false;
-        let apiRequested = false;
-        let hasStarted = false;
-        let isMuted = false;
+        let ready = false;
+        let requested = false;
+        let wantPlay = false;
+        let playing = false;
+
+        const render = () => {
+            audioToggle.classList.toggle('playing', playing);
+            audioToggle.classList.toggle('muted', !playing);
+            audioToggle.classList.toggle('loading', wantPlay && !playing);
+            audioToggle.setAttribute('aria-pressed', String(playing));
+            audioToggle.setAttribute('aria-label', playing ? 'Pause background music' : 'Play background music');
+        };
 
         window.onYouTubeIframeAPIReady = function () {
             ytPlayer = new YT.Player('yt-audio-player', {
@@ -282,48 +309,39 @@
                 },
                 events: {
                     onReady: () => {
-                        apiReady = true;
-                        startMusic();
+                        ready = true;
+                        if (wantPlay) ytPlayer.playVideo();
+                    },
+                    onStateChange: (e) => {
+                        if (e.data === YT.PlayerState.PLAYING) { playing = true; wantPlay = true; }
+                        else if (e.data === YT.PlayerState.PAUSED) { playing = false; wantPlay = false; }
+                        render();
                     },
                 },
             });
         };
 
         const loadApi = () => {
-            if (apiRequested) return;
-            apiRequested = true;
+            if (requested) return;
+            requested = true;
             const tag = document.createElement('script');
             tag.src = 'https://www.youtube.com/iframe_api';
             document.head.appendChild(tag);
         };
-
-        const startMusic = () => {
-            if (hasStarted) return;
-            // First gesture: kick off the (async) API load, then bail — we play on onReady.
-            if (!apiReady || !ytPlayer) {
-                loadApi();
-                return;
-            }
-            hasStarted = true;
-            ytPlayer.playVideo();
-            audioToggle.classList.add('playing');
-            document.removeEventListener('click', startMusic);
-            document.removeEventListener('keydown', startMusic);
-            document.removeEventListener('touchstart', startMusic);
-        };
-        document.addEventListener('click', startMusic);
-        document.addEventListener('keydown', startMusic);
-        document.addEventListener('touchstart', startMusic);
+        // Warm up on intent so the click itself can usually start playback directly.
+        audioToggle.addEventListener('pointerenter', loadApi, { once: true });
+        audioToggle.addEventListener('focus', loadApi, { once: true });
 
         audioToggle.addEventListener('click', () => {
-            // Before playback has begun, the toggle simply starts the music.
-            if (!hasStarted) { startMusic(); return; }
-            if (!ytPlayer || typeof ytPlayer.mute !== 'function') return;
-            isMuted = !isMuted;
-            if (isMuted) ytPlayer.mute();
-            else ytPlayer.unmute();
-            audioToggle.setAttribute('aria-pressed', String(isMuted));
-            audioToggle.classList.toggle('muted', isMuted);
+            wantPlay = !(wantPlay || playing);
+            if (!wantPlay) playing = false;
+            if (ready && ytPlayer) {
+                if (wantPlay) ytPlayer.playVideo();
+                else ytPlayer.pauseVideo();
+            } else {
+                loadApi();
+            }
+            render();
         });
     }
 

@@ -608,6 +608,19 @@ strong { color: var(--text); font-weight: 600; }
 }
 .tab:hover { color: var(--text); border-color: #3a4450; }
 .tab.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.tab-n {
+    display: inline-block;
+    margin-left: 7px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--line-2);
+    color: var(--text-3);
+    font-size: 10.5px;
+    line-height: 1.6;
+    vertical-align: 1px;
+    transition: background .2s, color .2s;
+}
+.tab.on .tab-n { background: color-mix(in srgb, var(--bg) 18%, transparent); color: var(--bg); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .chip {
@@ -670,6 +683,7 @@ strong { color: var(--text); font-weight: 600; }
 }
 .social-row { display: flex; gap: 10px; }
 .copy-btn { min-width: 84px; font: 500 13px var(--mono); border-radius: 14px; }
+.copy-btn.ok { border-color: var(--accent); color: var(--accent); }
 
 .tf { position: sticky; top: 96px; }
 .tf-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; color: var(--text-2); }
@@ -737,6 +751,8 @@ strong { color: var(--text); font-weight: 600; }
 .audio-toggle.muted .icon-on { display: none; }
 .audio-toggle.muted .icon-off { display: block; }
 .audio-toggle.muted { color: var(--text-3); border-color: var(--line-3); }
+.audio-toggle.loading { color: var(--accent); animation: audio-wait 1s ease-in-out infinite alternate; }
+@keyframes audio-wait { to { border-color: var(--accent); box-shadow: 0 0 18px -6px var(--accent); } }
 
 
 /* ==========================================================================
@@ -964,6 +980,22 @@ body.panic main { animation: quake .18s infinite; }
 }
 .chip-cmd:hover { border-color: var(--accent); color: var(--accent); }
 .chip-cmd:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Keyboard hint in the shell title bar */
+.term-hint { margin-left: auto; font-size: 11px; color: var(--text-3); white-space: nowrap; }
+kbd {
+    display: inline-block;
+    min-width: 1.6em;
+    padding: 0 5px;
+    border: 1px solid var(--line-3);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--bg-2);
+    color: var(--text-2);
+    font: 500 10.5px/1.5 var(--mono);
+    text-align: center;
+}
+@media (max-width: 640px), (pointer: coarse) { .term-hint { display: none; } }
 
 /* ---------- Painter bots ---------- */
 .painter { position: relative; display: block; width: min(240px, 70%); height: 34px; margin-top: -4px; }
